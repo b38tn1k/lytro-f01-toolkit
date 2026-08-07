@@ -34,12 +34,12 @@ Three commands, from scratch:
 ```bash
 git clone https://github.com/grmisiti/lytro-f01-toolkit.git
 cd lytro-f01-toolkit
-./instalar.sh
+./INSTALACAO-lytro-f01-toolkit
 ```
 
 No `chmod` needed — the executable bit ships with the repository.
 
-`instalar.sh` creates the virtualenv, installs the four dependencies (numpy,
+`INSTALACAO-lytro-f01-toolkit` creates the virtualenv, installs the four dependencies (numpy,
 scipy, Pillow, tifffile) and checks the rest. Safe to re-run; it deletes
 nothing, and works from any directory — there are no absolute paths anywhere.
 
@@ -50,31 +50,54 @@ Requires Python 3.9 to 3.12. On macOS: `brew install python@3.11`.
 Before the first light field, with the camera connected:
 
 ```
-sudo ./lyli -t ./calib
+sudo ./codigo/lyli -t ./calib
 ```
 
 About 1 GB of factory white images describing the microlenses of **that
 specific unit**. Calibration from another camera will not do: the microlens
 centres differ, and their precision is exactly what makes refocus work.
 
+## Layout
+
+The root holds only what you use; everything else lives in folders.
+
+| root | |
+|---|---|
+| `INSTALACAO-lytro-f01-toolkit` | prepares the environment, checks dependencies |
+| `CONECTAR-lytro-f01-toolkit` | camera bridge + interface |
+| `ABRIR-lytro-f01-toolkit` | interface only |
+
+They carry **no extension** on purpose: in Finder a double click opens them in
+Terminal, which `.sh` would not.
+
+| folders | |
+|---|---|
+| `codigo/` | the Python pipeline, the web page, `lyli` and its libraries |
+| `docs/` | detailed documentation (Portuguese) |
+| `legado/` | scripts from the old path, kept for reference |
+| `.venv/` | the environment, created at install time (hidden) |
+
+Data lives at the root in `fotos/` (raw), `jpg/`, `calib/` and `campo/`
+(outputs), all created on first use.
+
 ## Use
 
 All commands run from inside the project folder:
 
 ```bash
-./instalar.sh    # once, at install time (and whenever you want to re-check)
-./iniciar.sh     # camera bridge + interface + browser
-./abrir.sh       # interface only, no camera, no password
+./INSTALACAO-lytro-f01-toolkit    # once, at install time (and whenever you want to re-check)
+./CONECTAR-lytro-f01-toolkit     # camera bridge + interface + browser
+./ABRIR-lytro-f01-toolkit       # interface only, no camera, no password
 ```
 
 Opens at `localhost:8765`. Import from the camera with previews before
 transferring, extract the light field, pick the parallax anchor with the mouse,
 and generate animations, depth maps and point clouds.
 
-`iniciar.sh` asks for your sudo password once: `lyli` needs root for direct USB
+`CONECTAR-lytro-f01-toolkit` asks for your sudo password once: `lyli` needs root for direct USB
 access. Only the bridge runs privileged — the web server does not.
 
-Without a camera at hand, `abrir.sh` is enough: it asks for no password and
+Without a camera at hand, `ABRIR-lytro-f01-toolkit` is enough: it asks for no password and
 processes any `.RAW` files already in `fotos/`.
 
 Every step also works from the command line, for batch or scripted use — see

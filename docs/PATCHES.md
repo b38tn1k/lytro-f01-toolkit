@@ -2,11 +2,11 @@
 
 > **Legado.** O pipeline atual (`campo_luz.py`) não usa o PlenoptiCam. Estas
 > correções só importam se alguém for rodar os scripts antigos ou reinstalar o
-> pacote no `venv-pc`. As fixações de NumPy e SciPy, essas sim, continuam
+> pacote no `.venv`. As fixações de NumPy e SciPy, essas sim, continuam
 > valendo — o venv inteiro depende delas.
 
 O projeto está parado desde ~2021 e nunca foi testado com a Lytro de 1a geração.
-Estas mudanças estão aplicadas em `venv-pc/` e somem se o pacote for reinstalado.
+Estas mudanças estão aplicadas em `.venv/` e somem se o pacote for reinstalado.
 
 ## Dependências
 NumPy fixado em <2 e SciPy em <1.12 (o pacote usa `np.bool8` e `scipy.misc.face`,

@@ -1,0 +1,41 @@
+#!/bin/bash
+# Abre a interface no navegador. Não precisa de câmera nem de senha.
+#
+# Duplo clique no Finder, ou no terminal:  ./ABRIR-lytro-f01-toolkit
+#
+# Reinicia sempre a instância anterior. Os arquivos da página são lidos do disco
+# a cada requisição, mas as rotas vivem na memória do processo: servidor antigo
+# servindo página nova falha de um jeito que parece bug de botão — a tela monta
+# inteira e a ação devolve 404.
+
+set -u
+BASE="$(cd "$(dirname "$0")" && pwd)"
+PY="$BASE/.venv/bin/python"
+SERVIDOR="$BASE/codigo/interface.py"
+
+if [ ! -x "$PY" ]; then
+	echo "Ambiente não encontrado. Rode primeiro:"
+	echo "    $BASE/INSTALACAO-lytro-f01-toolkit"
+	exit 1
+fi
+
+antigos=$(pgrep -f "$SERVIDOR")
+if [ -n "$antigos" ]; then
+	# só termina se estiver ocioso: derrubar uma extração no meio jogaria fora
+	# os dois minutos já gastos
+	for pid in $antigos; do
+		if pgrep -P "$pid" > /dev/null; then
+			echo "O servidor (pid $pid) está com uma tarefa em andamento."
+			echo "Espere ela terminar, ou encerre à mão com: kill $pid"
+			exit 1
+		fi
+	done
+	echo "encerrando a instância anterior ($(echo $antigos | tr '\n' ' '))"
+	kill $antigos 2>/dev/null
+	for _ in $(seq 1 20); do
+		pgrep -f "$SERVIDOR" > /dev/null || break
+		sleep 0.2
+	done
+fi
+
+exec "$PY" "$SERVIDOR" "$@"

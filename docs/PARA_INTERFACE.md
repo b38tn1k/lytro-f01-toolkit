@@ -11,20 +11,20 @@ Silicon). Pipeline próprio, do sensor até refoco, paralaxe e profundidade.
 Processadas pelo caminho novo até agora: fotos 13, 38 e 40. As outras 42 têm os
 dados brutos prontos.
 
-A interface existe: `venv-pc/bin/python interface.py` abre em `localhost:8765`.
-Servidor de stdlib, sem dependência nova — o `venv-pc` continua com as versões
+A interface existe: `.venv/bin/python codigo/interface.py` abre em `localhost:8765`.
+Servidor de stdlib, sem dependência nova — o `.venv` continua com as versões
 fixadas intactas. Ela chama os mesmos executáveis descritos abaixo, então tudo
 o que vale para eles vale para ela.
 
 ## Os executáveis
 
-Todos rodam com `~/lytro-extract/venv-pc/bin/python`. O `venv-pc` é isolado e
+Todos rodam com `./.venv/bin/python`. O `.venv` é isolado e
 tem versões fixadas (NumPy <2, SciPy <1.12) — não troque sem testar.
 
 ### 1. `importar_novas.sh` — câmera → disco
 
 ```
-sudo ~/lytro-extract/importar_novas.sh
+sudo ./importar_novas.sh
 ```
 
 Precisa de `sudo` (o macOS bloqueia acesso direto ao USB) e da câmera ligada.
@@ -35,19 +35,19 @@ Sai em `fotos/foto_NNN_IMG_MMMM.{RAW,TXT,128}`.
 Para a UI: este é o único passo que exige privilégio e presença física. Vale
 tratá-lo como uma ação separada, não parte do fluxo de processamento.
 
-### 2. `converter.py` — revelar em JPEG
+### 2. `codigo/converter.py` — revelar em JPEG
 
 ```
-python converter.py            # processa tudo que falta em fotos/
+python codigo/converter.py            # processa tudo que falta em fotos/
 ```
 
 Sai em `jpg/`, duas versões por foto. Idempotente: pula o que já existe.
 ~3 s por foto.
 
-### 3. `campo_luz.py` — o núcleo
+### 3. `codigo/campo_luz.py` — o núcleo
 
 ```
-python campo_luz.py <n> [--refoco] [--paralaxe] [--ancora x0,y0,x1,y1]
+python codigo/campo_luz.py <n> [--refoco] [--paralaxe] [--ancora x0,y0,x1,y1]
                         [--abertura 3] [--sem-flat] [--saida campo]
 ```
 
@@ -63,25 +63,25 @@ Sai em `campo/foto_NNN/`:
 
 As `vistas/` são o insumo de tudo que vem depois.
 
-### 4. `profundidade.py` e `animacoes.py` — derivados
+### 4. `codigo/profundidade.py` e `codigo/animacoes.py` — derivados
 
 ```
-python profundidade.py <n> [--passo 0.05] [--alcance 1.5] [--mediana 25]
-python animacoes.py <n> [--lateral] [--orbital] [--combinado] [--ancora ...]
+python codigo/profundidade.py <n> [--passo 0.05] [--alcance 1.5] [--mediana 25]
+python codigo/animacoes.py <n> [--lateral] [--orbital] [--combinado] [--ancora ...]
 ```
 
 Ambos leem `campo/foto_NNN/vistas/`. Profundidade leva ~10 s; animações ~30 s.
 Saem `profundidade{,_cor}.png`, `profundidade.npy`, `confianca.png`,
 `combinado.gif`, `orbital.gif`.
 
-### 5. `interface.py` — a página local
+### 5. `codigo/interface.py` — a página local
 
 ```
-~/lytro-extract/abrir.sh              # o jeito normal: reinicia e abre
-venv-pc/bin/python interface.py [--porta 8765] [--sem-navegador]
+./ABRIR-lytro-f01-toolkit              # o jeito normal: reinicia e abre
+.venv/bin/python codigo/interface.py [--porta 8765] [--sem-navegador]
 ```
 
-Prefira o `abrir.sh`. Os arquivos da página são lidos do disco a cada
+Prefira o `ABRIR-lytro-f01-toolkit`. Os arquivos da página são lidos do disco a cada
 requisição, mas as rotas vivem na memória do processo — então um servidor antigo
 servindo a página nova falha parecendo bug de botão: a tela monta inteira e a
 ação devolve 404. Já custou uma sessão de depuração.
@@ -101,10 +101,10 @@ busca de correlação que o alinhamento vai usar, sobre as quatro vistas extrema
 da cruz — uns dois segundos — e diz se a região segura o alinhamento. Medido na
 foto 40: a borda dos livros dá 0,95 e o interior do dedo dá 0,58. O aviso
 aparece antes de gastar os 40 s da animação, que era quando o erro se revelava.
-Os limiares estão em `CORR_BOA`/`CORR_RUIM` no `interface.py`.
+Os limiares estão em `CORR_BOA`/`CORR_RUIM` no `codigo/interface.py`.
 
 **Trocar a âncora não reextrai nada.** A paralaxe lateral da página é o
-`animacoes.py --lateral`, que lê as vistas já gravadas em vez de refazer os 2 min
+`codigo/animacoes.py --lateral`, que lê as vistas já gravadas em vez de refazer os 2 min
 da extração para mudar quatro números.
 
 Ela varre a abertura em 24 passos com peso gaussiano, e é a soma ponderada que
@@ -143,10 +143,10 @@ Vale lembrar, ao experimentar: ancorar no fundo em vez do primeiro plano inverte
 a sensação e parece que a câmera orbita o objeto distante. É efeito legítimo, e
 agora custa segundos testar.
 
-### 6. `ponte_camera.py` — o privilégio, isolado
+### 6. `codigo/ponte_camera.py` — o privilégio, isolado
 
 ```
-sudo venv-pc/bin/python ponte_camera.py
+sudo .venv/bin/python codigo/ponte_camera.py
 ```
 
 O `lyli` precisa de root para falar com o USB e o servidor da interface roda sem

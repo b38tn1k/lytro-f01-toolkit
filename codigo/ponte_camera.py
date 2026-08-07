@@ -34,8 +34,11 @@ import threading
 import time
 from pathlib import Path
 
-BASE = Path(__file__).parent
-LYLI = BASE / 'lyli'
+# CODIGO é onde vivem os scripts e o binário do lyli; BASE é a raiz do projeto,
+# um nível acima, onde as fotos são gravadas.
+CODIGO = Path(__file__).resolve().parent
+BASE = CODIGO.parent
+LYLI = CODIGO / 'lyli'
 FOTOS = BASE / 'fotos'
 
 

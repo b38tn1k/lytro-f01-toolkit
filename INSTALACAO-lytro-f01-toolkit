@@ -1,14 +1,16 @@
 #!/bin/bash
 # Prepara o ambiente. Roda de onde o projeto estiver — nada de caminho fixo.
 #
-# Uso: ./instalar.sh
+# Uso: ./INSTALACAO-lytro-f01-toolkit
+#
+# Duplo clique no Finder também funciona: sem extensão, o macOS abre no Terminal.
 #
 # Cria o venv, instala as quatro dependências e confere o que é externo. Não
 # baixa nada da câmera nem apaga nada; pode rodar de novo à vontade.
 
 set -u
 BASE="$(cd "$(dirname "$0")" && pwd)"
-VENV="$BASE/venv-pc"
+VENV="$BASE/.venv"
 falhas=0
 avisos=0
 
@@ -42,7 +44,7 @@ fi
 
 titulo "Dependências"
 "$VENV/bin/python" -m pip install --quiet --upgrade pip
-if "$VENV/bin/python" -m pip install --quiet -r "$BASE/requirements.txt"; then
+if "$VENV/bin/python" -m pip install --quiet -r "$BASE/codigo/requirements.txt"; then
 	"$VENV/bin/python" - <<'EOF'
 import numpy, scipy, PIL, tifffile
 print(f'  ok    numpy {numpy.__version__}, scipy {scipy.__version__}, '
@@ -64,14 +66,14 @@ titulo "lyli (importar da câmera)"
 # O lyli é nativo e não é portátil: é um binário arm64 do macOS que depende de
 # OpenCV do Homebrew. Sem ele o projeto continua processando fotos já baixadas —
 # só a importação direta da câmera fica indisponível.
-if [ ! -x "$BASE/lyli" ]; then
+if [ ! -x "$BASE/codigo/lyli" ]; then
 	aviso "binário ausente; importar da câmera fica indisponível"
-elif "$BASE/lyli" 2>&1 | grep -q "get basic camera information"; then
+elif "$BASE/codigo/lyli" 2>&1 | grep -q "get basic camera information"; then
 	ok "roda e resolve as bibliotecas"
 else
 	aviso "presente, mas não executou. Saída:"
-	"$BASE/lyli" 2>&1 | head -3 | sed 's/^/        /'
-	echo "        Costuma ser dependência faltando. Veja: otool -L $BASE/lyli"
+	"$BASE/codigo/lyli" 2>&1 | head -3 | sed 's/^/        /'
+	echo "        Costuma ser dependência faltando. Veja: otool -L $BASE/codigo/lyli"
 	echo "        macOS/Homebrew: brew install opencv libusb"
 fi
 
@@ -81,9 +83,9 @@ titulo "Calibração de fábrica"
 n=$(ls "$BASE"/calib/MOD_*.RAW 2>/dev/null | wc -l | tr -d ' ')
 if [ "$n" -gt 0 ]; then
 	ok "$n imagens brancas em calib/"
-elif [ -x "$BASE/lyli" ]; then
+elif [ -x "$BASE/codigo/lyli" ]; then
 	aviso "calib/ vazio — sem isso não há campo de luz."
-	echo "        Com a câmera conectada:  sudo $BASE/lyli -t $BASE/calib"
+	echo "        Com a câmera conectada:  sudo $BASE/codigo/lyli -t $BASE/calib"
 	echo "        São ~1 GB, e são específicas da sua câmera."
 else
 	# Não adianta mandar rodar `lyli -t` logo depois de dizer que o lyli falta:
@@ -106,5 +108,5 @@ else
 	echo "  pronto para processar"
 fi
 echo
-echo "  Abrir a interface:            $BASE/abrir.sh"
-echo "  Interface + câmera + Chrome:  $BASE/iniciar.sh"
+echo "  Abrir a interface:            $BASE/ABRIR-lytro-f01-toolkit"
+echo "  Com a câmera:                 $BASE/CONECTAR-lytro-f01-toolkit"

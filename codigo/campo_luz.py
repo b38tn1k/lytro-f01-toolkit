@@ -25,7 +25,9 @@ from PIL import Image
 from scipy.ndimage import (gaussian_filter, map_coordinates, maximum_filter,
                            shift as ndshift)
 
-BASE = Path(__file__).parent
+# A raiz do projeto, um nível acima de codigo/: é lá que ficam fotos/,
+# calib/, campo/ e jpg/. O código mora aqui dentro; os dados, não.
+BASE = Path(__file__).resolve().parent.parent
 W = H = 3280
 PRETO, BRANCO = 168, 4095
 # Deslocamento angular máximo, em px, dentro da microlente.

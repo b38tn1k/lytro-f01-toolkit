@@ -86,8 +86,10 @@ def develop(raw_path, meta_path):
 
 
 def main():
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "fotos"
-    dst = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).parent / "jpg"
+    # a raiz do projeto, um nível acima de codigo/, é onde os dados moram
+    raiz = Path(__file__).resolve().parent.parent
+    src = Path(sys.argv[1]) if len(sys.argv) > 1 else raiz / "fotos"
+    dst = Path(sys.argv[2]) if len(sys.argv) > 2 else raiz / "jpg"
     dst.mkdir(parents=True, exist_ok=True)
 
     raws = sorted(src.glob("*.RAW"))

@@ -37,7 +37,9 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import shift as ndshift
 
-BASE = Path(__file__).parent
+# A raiz do projeto, um nível acima de codigo/: é lá que ficam fotos/,
+# calib/, campo/ e jpg/. O código mora aqui dentro; os dados, não.
+BASE = Path(__file__).resolve().parent.parent
 PASSO_H, PASSO_V = 9.98, 8.65
 FATOR_VERT = PASSO_H / PASSO_V
 

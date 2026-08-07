@@ -38,8 +38,12 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import shift as ndshift
 
-BASE = Path(__file__).parent
-ESTATICO = BASE / 'interface'
+# Duas raízes distintas, e confundi-las quebra tudo: CODIGO é onde vivem os
+# scripts e a página; BASE é a raiz do projeto, um nível acima, onde ficam os
+# dados do usuário (fotos/, jpg/, campo/, calib/).
+CODIGO = Path(__file__).resolve().parent
+BASE = CODIGO.parent
+ESTATICO = CODIGO / 'interface'
 CACHE = BASE / '.cache_interface'
 # Um soquete por usuário: caminho fixo colidiria entre pessoas na mesma máquina.
 # A ponte, rodando como root, chega ao mesmo nome pelo uid de quem chamou o sudo.
@@ -246,7 +250,7 @@ def medir_ancora(n, box):
 # sudo. Se a ponte não estiver de pé, a página diz isso e mostra o comando —
 # não é erro, é o estado normal enquanto ninguém for importar nada.
 
-COMANDO_PONTE = f'sudo {sys.executable} {BASE / "ponte_camera.py"}'
+COMANDO_PONTE = f'sudo {sys.executable} {CODIGO / "ponte_camera.py"}'
 
 _ponte_lock = threading.Lock()
 
@@ -365,7 +369,7 @@ class Importacao:
         if ok:
             self.linhas.append('')
             self.linhas.append('revelando em JPEG o que falta...')
-            p = subprocess.run([sys.executable, str(BASE / 'converter.py')],
+            p = subprocess.run([sys.executable, str(CODIGO / 'converter.py')],
                                cwd=BASE, capture_output=True, text=True)
             self.linhas.extend((p.stdout or '').strip().splitlines()[-6:])
         self.linhas.append(f'pronto: {ok} foto(s) importada(s).')
@@ -399,7 +403,7 @@ def iniciar_importacao(escolhidas):
 def iniciar_tarefa(acao, n, box, modo=None):
     global _tarefa, _proximo_id
     script, fixos, usa_ancora = ACOES[acao]
-    cmd = [sys.executable, str(BASE / script), str(n), *fixos]
+    cmd = [sys.executable, str(CODIGO / script), str(n), *fixos]
     if acao == 'video':
         if modo not in MODOS_VIDEO:
             raise ValueError(f'modo de vídeo desconhecido: {modo}')

@@ -9,15 +9,15 @@ calib/
 .cache_interface/
 
 # Ambiente, criado pelo instalar.sh
+.venv/
 venv-pc/
-venv/
 __pycache__/
 *.pyc
 
 # Binários nativos: o `lyli` é um fork compilado de terceiros, específico de
 # macOS arm64, e traz obrigações de licença que quem distribui precisa assumir.
 # Fica de fora; o README explica como obtê-lo.
-lyli
-lib/
+codigo/lyli
+codigo/lib/
 
 .DS_Store

@@ -10,12 +10,12 @@ Refoco, paralaxe, mapa de profundidade e nuvem de pontos 3D, com interface HTML 
 ```bash
 git clone https://github.com/grmisiti/lytro-f01-toolkit.git
 cd lytro-f01-toolkit
-./instalar.sh
+./INSTALACAO-lytro-f01-toolkit
 ```
 
 Não é preciso `chmod`: o bit de execução vem no repositório.
 
-O `instalar.sh` cria o ambiente virtual, instala as quatro dependências
+O `INSTALACAO-lytro-f01-toolkit` cria o ambiente virtual, instala as quatro dependências
 (numpy, scipy, Pillow, tifffile) e confere o resto. Pode rodar quantas vezes
 quiser sem apaga nada, e funciona de qualquer pasta.
 
@@ -32,7 +32,7 @@ Precisa de Python 3.9 a 3.12. No macOS: `brew install python@3.11`.
 Antes de gerar o primeiro processamento de campo de luz, rode o comando com a câmera conectada:
 
 ```
-sudo ./lyli -t ./calib
+sudo ./codigo/lyli -t ./calib
 ```
 
 São ~1 GB de imagens brancas gravadas na fábrica, que descrevem as microlentes
@@ -44,20 +44,20 @@ a precisão deles que faz o refoco funcionar.
 Todos os comandos rodam de dentro da pasta do projeto:
 
 ```bash
-./instalar.sh       # uma vez, na instalação (e sempre que quiser conferir)
-./iniciar.sh        # ponte com a câmera + interface no navegador
-./abrir.sh          # só abre a interface, sem necessidade de câmera e ponte
+./INSTALACAO-lytro-f01-toolkit       # uma vez, na instalação (e sempre que quiser conferir)
+./CONECTAR-lytro-f01-toolkit        # ponte com a câmera + interface no navegador
+./ABRIR-lytro-f01-toolkit          # só abre a interface, sem necessidade de câmera e ponte
 ```
 
 A interface abre em `localhost:8765`. De lá, é possível importar da câmera,
 pré-visualizar antes de transferir, extrair o campo de luz, escolher a âncora
 com o mouse e gerar animações, profundidade e nuvem de pontos.
 
-O `iniciar.sh` exige a senha do sudo (sistema) uma vez: o `lyli` precisa de root
+O `CONECTAR-lytro-f01-toolkit` exige a senha do sudo (sistema) uma vez: o `lyli` precisa de root
 para falar com o USB e se comunicar com a câmera. Só a ponte roda com
 privilégio — o servidor da página, não.
 
-Sem câmera à mão, o `abrir.sh` é o suficiente: ele não pede senha e serve para
+Sem câmera à mão, o `ABRIR-lytro-f01-toolkit` é o suficiente: ele não pede senha e serve para
 processar `.RAW` que já estejam em `fotos/`.
 
 Cada etapa também funciona por linha de comando, para automatizar ou processar
@@ -65,19 +65,31 @@ em lote — veja o `COMO_USAR.md`.
 
 ## Estrutura
 
-| | |
+Na raiz fica só o que você usa; o resto está guardado em pastas.
+
+| na raiz | |
 |---|---|
-| `instalar.sh` | prepara o ambiente e confere as dependências |
-| `iniciar.sh`, `abrir.sh` | sobem a interface |
-| `interface.py`, `interface/` | o servidor e a página |
-| `ponte_camera.py` | o único processo que roda como root |
-| `campo_luz.py` | sensor → 49 sub-aberturas + refoco |
-| `profundidade.py`, `animacoes.py`, `nuvem.py` | derivados, leem as vistas |
-| `converter.py` | revela os `.RAW` em JPEG |
-| `lyli`, `lib/` | extrator USB e suas bibliotecas |
+| `INSTALACAO-lytro-f01-toolkit` | prepara o ambiente e confere as dependências |
+| `CONECTAR-lytro-f01-toolkit` | ponte com a câmera + interface |
+| `ABRIR-lytro-f01-toolkit` | só a interface |
+
+Os três são executáveis **sem extensão** de propósito: no Finder abrem no
+Terminal com um duplo clique, o que não aconteceria com `.sh`.
+
+| pastas | |
+|---|---|
+| `codigo/` | o pipeline em Python, a página web, o `lyli` e suas bibliotecas |
+| `docs/` | documentação detalhada |
+| `legado/` | scripts do caminho antigo, mantidos para referência |
+| `.venv/` | o ambiente, criado na instalação (oculto) |
 
 Os dados ficam em `fotos/` (bruto), `jpg/` (revelado), `calib/` (calibração) e
-`campo/` (saídas), todos criados na primeira execução.
+`campo/` (saídas), todos criados na primeira execução, na raiz.
+
+Dentro de `codigo/`: `interface.py` e `interface/` são o servidor e a página;
+`ponte_camera.py` é o único processo que roda como root; `campo_luz.py` vai do
+sensor às 49 sub-aberturas; `profundidade.py`, `animacoes.py` e `nuvem.py` são
+derivados que leem as vistas; `converter.py` revela os `.RAW` em JPEG.
 
 ## O que roda e onde
 
@@ -95,7 +107,7 @@ projeto continua fazendo tudo, exceto falar com a câmera — É possível receb
 **O binário não vem no repositório.** É um fork compilado de terceiros e só
 serve a uma plataforma. Para tê-lo, compile
 [martin-pr/lyli](https://github.com/martin-pr/lyli) e coloque o executável e
-suas bibliotecas na raiz do projeto e em `lib/`. O `instalar.sh` detecta a
+suas bibliotecas na raiz do projeto e em `lib/`. O `INSTALACAO-lytro-f01-toolkit` detecta a
 ausência e segue sem interromper.
 
 ## Créditos
@@ -108,7 +120,7 @@ O PlenoptiCam foi o ponto de partida. Por ele, este projeto entendeu o
 formato bruto da Lytro, a estrutura das microlentes e o que significa extrair um
 campo de luz. As primeiras animações que saíram desta câmera vieram dele.
 
-O pipeline atual (`campo_luz.py`) acabou sendo reescrito específicamente por limitações
+O pipeline atual (`codigo/campo_luz.py`) acabou sendo reescrito específicamente por limitações
 na Lytro de 1ª geração, onde os centros de microlente calculados pelo
 PlenoptiCam diferem 3,76 px em média, numa microlente de 10 px, e a informação
 angular se perde logo na primeira etapa.

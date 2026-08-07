@@ -4,7 +4,7 @@ Recuperação e processamento das fotos de uma Lytro de 1ª geração (F01) num 
 Apple Silicon, onde o software oficial não roda.
 
 Para instalar do zero, comece pelo `README.md` — este documento assume o
-ambiente já preparado pelo `./instalar.sh`.
+ambiente já preparado pelo `./INSTALACAO-lytro-f01-toolkit`.
 
 O fluxo completo: **extrair da câmera** → **revelar em JPEG** → **campo de luz**
 (refoco e paralaxe).
@@ -14,11 +14,11 @@ O fluxo completo: **extrair da câmera** → **revelar em JPEG** → **campo de 
 Tudo abaixo, fora a importação da câmera, também roda por uma página local:
 
 ```
-~/lytro-extract/abrir.sh
+./ABRIR-lytro-f01-toolkit
 ```
 
 Derruba a instância anterior, sobe a nova e abre o navegador. Use sempre este
-script em vez de chamar o `interface.py` direto: os arquivos da página são lidos
+script em vez de chamar o `codigo/interface.py` direto: os arquivos da página são lidos
 do disco a cada requisição, mas as rotas vivem na memória do processo, então um
 servidor antigo servindo a página nova falha de um jeito que parece bug de botão
 — a tela aparece inteira e a ação devolve 404. Se houver tarefa em andamento, o
@@ -34,13 +34,13 @@ Para importar da câmera pela página, suba também a ponte, que é o único
 processo que roda como root:
 
 ```
-sudo venv-pc/bin/python ponte_camera.py
+sudo .venv/bin/python codigo/ponte_camera.py
 ```
 
 Ou faça tudo de uma vez — ponte, interface e Chrome:
 
 ```
-~/lytro-extract/iniciar.sh
+./CONECTAR-lytro-f01-toolkit
 ```
 
 Pede a senha do sudo uma vez no início, espera a ponte responder, sobe a
@@ -55,7 +55,7 @@ indisponível.
 Com a câmera ligada e conectada por USB:
 
 ```
-sudo ~/lytro-extract/importar_novas.sh
+sudo ./importar_novas.sh
 ```
 
 Compara a lista da câmera com o que já está em `fotos/` (por id **e** nome, já que
@@ -64,19 +64,19 @@ devolve a posse dos arquivos para você e já converte em JPEG.
 
 Se mais de 5 fotos aparecerem como novas, ele para e pede confirmação — isso
 costuma significar que a ordem da lista mudou, não que há 5 fotos novas.
-Para seguir mesmo assim: `FORCAR=1 sudo -E ~/lytro-extract/importar_novas.sh`.
+Para seguir mesmo assim: `FORCAR=1 sudo -E ./importar_novas.sh`.
 
 **Se o download falhar**, o script para na hora. Não é desistência: uma falha de
 transferência trava o estado USB da câmera, que passa a não responder nem ao
 handshake — insistir só gasta tempo. Desconecte o cabo, desligue e ligue a
 câmera, reconecte e rode de novo. Ele retoma de onde parou.
 
-Para baixar tudo do zero: `sudo ~/lytro-extract/extract_all.sh`.
+Para baixar tudo do zero: `sudo ./extract_all.sh`.
 
 ### Calibração de fábrica (só uma vez)
 
 ```
-sudo ~/lytro-extract/lyli -t ~/lytro-extract/calib
+sudo ./lyli -t ./calib
 ```
 
 Baixa as 62 imagens brancas gravadas na fábrica em `C:\T1CALIB\` da câmera
@@ -86,7 +86,7 @@ o campo de luz. Não é preciso fotografar nada — já vêm prontas.
 ## 2. Revelar em JPEG
 
 ```
-~/lytro-extract/venv-pc/bin/python converter.py
+./.venv/bin/python codigo/converter.py
 ```
 
 Gera `jpg/` com duas versões de cada foto: resolução máxima (1640×1640, mostra a
@@ -95,10 +95,10 @@ textura das microlentes) e uma suavizada em 820 px. Pula o que já está feito.
 ## 3. Campo de luz — refoco e paralaxe
 
 ```
-~/lytro-extract/venv-pc/bin/python campo_luz.py <foto> [--refoco] [--paralaxe] [--ancora x0,y0,x1,y1]
+./.venv/bin/python codigo/campo_luz.py <foto> [--refoco] [--paralaxe] [--ancora x0,y0,x1,y1]
 ```
 
-Ex.: `campo_luz.py 40 --refoco --paralaxe --ancora 20,235,148,352`
+Ex.: `codigo/campo_luz.py 40 --refoco --paralaxe --ancora 20,235,148,352`
 
 Leva ~2 min por foto. A primeira de cada calibração demora uns 4 min a mais,
 detectando os centros de microlente; depois fica em cache em
@@ -116,7 +116,7 @@ Saída em `campo/foto_XXX/`:
 ## 4. Mapa de profundidade
 
 ```
-~/lytro-extract/venv-pc/bin/python profundidade.py <foto>
+./.venv/bin/python codigo/profundidade.py <foto>
 ```
 
 Precisa das vistas já geradas pelo passo 3. Leva ~10 s.
@@ -161,7 +161,7 @@ centímetros, cômodo a metros) sai com a silhueta dos dedos bem definida; a 38
 ## 5. Nuvem de pontos 3D
 
 ```
-~/lytro-extract/venv-pc/bin/python nuvem.py <foto> [--plano-focal 0.40] [--orbita]
+./.venv/bin/python codigo/nuvem.py <foto> [--plano-focal 0.40] [--orbita]
 ```
 
 Precisa do mapa de profundidade (passo 4). Gera `nuvem.ply` colorido,
@@ -177,7 +177,7 @@ A geometria vem dos metadados da foto, não de estimativa:
 | `fNumber` | 1,92 |
 
 O passo da microlente dividido pelo do sensor dá **10 px por microlente**, que
-confere com os 9,98 px que o `campo_luz.py` mede da imagem branca — metadado e
+confere com os 9,98 px que o `codigo/campo_luz.py` mede da imagem branca — metadado e
 medição concordam.
 
 Daí sai a base entre vistas vizinhas (0,346 mm) e a relação entre disparidade e
@@ -200,7 +200,7 @@ erro de profundidade esticado ao longo desses raios. Por isso a órbita varre un
 ## 6. Animações extras
 
 ```
-~/lytro-extract/venv-pc/bin/python animacoes.py <foto> [--lateral] [--orbital] [--combinado] [--ancora x0,y0,x1,y1]
+./.venv/bin/python codigo/animacoes.py <foto> [--lateral] [--orbital] [--combinado] [--ancora x0,y0,x1,y1]
 ```
 
 Sem nenhuma opção, gera a lateral e a orbital. Usa as vistas do passo 3.
@@ -229,7 +229,7 @@ próximo de quatro vezes mais rápido — dá 3,7×. Não desça para 20: além 
 ### `--video` — o mestre
 
 ```
-animacoes.py <foto> --video --lateral [--passos 96] [--fps 24] --ancora x0,y0,x1,y1
+codigo/animacoes.py <foto> --video --lateral [--passos 96] [--fps 24] --ancora x0,y0,x1,y1
 ```
 
 `--video` é um modificador: vale para o modo escolhido — `--lateral`,
@@ -352,7 +352,7 @@ média** (medido contra os discos reais da imagem branca), numa microlente de
 10 px de diâmetro. A amostragem cai fora do centro, muitas vezes já dentro da
 vizinha, e a informação angular se perde logo na primeira etapa.
 
-| | PlenoptiCam | campo_luz.py |
+| | PlenoptiCam | codigo/campo_luz.py |
 |---|---|---|
 | contraste do perfil da abertura | 1,83 | **2,67** |
 | pico do perfil | deslocado (+2,+2) | **centrado (0,0)** |
@@ -384,13 +384,13 @@ PlenoptiCam estão no `PATCHES.md` — só importam se alguém reinstalar o paco
 | 38 | planta −0,50 px | cadeira −2,75 px | 2,25 px |
 | 40 | dedo +5,50 px | livros −2,50 px | 8,0 px |
 
-**Paralaxe ancorada** (foto 40, `campo_luz.py`): âncora fica em 0,71 px enquanto
+**Paralaxe ancorada** (foto 40, `codigo/campo_luz.py`): âncora fica em 0,71 px enquanto
 o fundo orbita 4,91 px.
 
 As fotos 3, 13, 27, 39, 43 e 44 só foram processadas pelo caminho antigo. Os
 GIFs de paralaxe delas estão em `resultados/` e são bons, mas os números de
 disparidade que medi na época estão comprimidos pelo erro de calibração — não
-sirvam de referência. Reprocessar com `campo_luz.py` dá valores corretos.
+sirvam de referência. Reprocessar com `codigo/campo_luz.py` dá valores corretos.
 
 ---
 
@@ -416,14 +416,14 @@ sirvam de referência. Reprocessar com `campo_luz.py` dá valores corretos.
 | `fotos/` | dados brutos do sensor (.RAW + .TXT + .128) |
 | `jpg/` | fotos reveladas |
 | `calib/` | 62 imagens brancas de fábrica + centros detectados em cache |
-| `campo/` | saídas do `campo_luz.py` |
+| `campo/` | saídas do `codigo/campo_luz.py` |
 | `resultados/` | todos os GIFs gerados, reunidos num lugar só |
-| `venv-pc/` | Python isolado, criado pelo `instalar.sh` |
+| `.venv/` | Python isolado, criado pelo `INSTALACAO-lytro-f01-toolkit` |
 | `lyli` | extrator USB compilado (fork martin-pr/lyli + libusbpp) |
 | `lib/` | `liblyli.dylib` e `libusbpp.dylib`, achadas por `@executable_path/lib` |
-| `iniciar.sh` | ponte + interface + Chrome, num comando só |
-| `abrir.sh` | só a interface, derrubando a instância anterior |
-| `interface/` | página local (HTML, CSS e JS servidos pelo `interface.py`) |
+| `CONECTAR-lytro-f01-toolkit` | ponte + interface + Chrome, num comando só |
+| `ABRIR-lytro-f01-toolkit` | só a interface, derrubando a instância anterior |
+| `interface/` | página local (HTML, CSS e JS servidos pelo `codigo/interface.py`) |
 
 ## Lições que custaram tempo
 

@@ -31,7 +31,9 @@ from PIL import Image
 from scipy.ndimage import (distance_transform_edt, fourier_shift,
                            gaussian_filter, median_filter, sobel, uniform_filter)
 
-BASE = Path(__file__).parent
+# A raiz do projeto, um nível acima de codigo/: é lá que ficam fotos/,
+# calib/, campo/ e jpg/. O código mora aqui dentro; os dados, não.
+BASE = Path(__file__).resolve().parent.parent
 PASSO_H, PASSO_V = 9.98, 8.65
 FATOR_VERT = PASSO_H / PASSO_V
 
