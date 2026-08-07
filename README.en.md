@@ -1,0 +1,107 @@
+# lytro-f01-toolkit
+
+Recover and process photos from a **first-generation Lytro (F01)** without the
+official software, which does not run on Apple Silicon Macs — its installer
+fails loading an Intel-only kernel extension, and kexts don't go through Rosetta.
+
+From raw sensor data to refocus, parallax, depth maps and 3D point clouds, with
+a browser interface.
+
+> The full documentation is in Portuguese. This file is a summary so the project
+> can be evaluated without reading it. `COMO_USAR.md` holds the measured details.
+
+## What runs where
+
+Two halves with very different requirements:
+
+| | needs | runs on |
+|---|---|---|
+| **Processing** already-downloaded photos | Python and four libraries | any macOS or Linux |
+| **Importing** from the camera | the native `lyli` binary | macOS Apple Silicon only |
+
+`lyli` is built for arm64 and links against Homebrew's OpenCV. Without it
+everything still works except talking to the camera — you can process `.RAW`
+files from someone else on any machine.
+
+**The binary is not in this repository.** It is a compiled third-party fork and
+serves one platform only. Build [martin-pr/lyli](https://github.com/martin-pr/lyli)
+and place the executable at the project root with its libraries in `lib/`.
+
+## Install
+
+```
+./instalar.sh
+```
+
+Creates the virtualenv, installs the four dependencies (numpy, scipy, Pillow,
+tifffile) and checks the rest. Safe to re-run; it deletes nothing.
+
+The project works from any directory — there are no absolute paths anywhere.
+
+## Factory calibration is per-camera
+
+Before the first light field, with the camera connected:
+
+```
+sudo ./lyli -t ./calib
+```
+
+About 1 GB of factory white images describing the microlenses of **that
+specific unit**. Calibration from another camera will not do: the microlens
+centres differ, and their precision is exactly what makes refocus work.
+
+## Use
+
+```
+./iniciar.sh     # camera bridge + interface + browser
+./abrir.sh       # interface only, no camera, no password
+```
+
+Opens at `localhost:8765`. Import from the camera with previews before
+transferring, extract the light field, pick the parallax anchor with the mouse,
+and generate animations, depth maps and point clouds.
+
+`iniciar.sh` asks for your sudo password once: `lyli` needs root for direct USB
+access. Only the bridge runs privileged — the web server does not.
+
+## Approach
+
+Two things shaped this project, both documented with measurements:
+
+**Microlens centres are detected from the white image**, with sub-pixel
+refinement, rather than modelled. On this camera that takes the aperture
+profile contrast from 1.83 to 2.67 and moves its peak from offset (+2,+2) to a
+centred (0,0).
+
+**Validate by disparity, never by sharpness.** Laplacian variance misled this
+project three separate times — it rises with noise and contrast, not only with
+detail. Every claim in the docs is backed by a disparity measurement or a
+held-out comparison.
+
+## Credits
+
+Built on the work of **Christopher Hahne** ([hahne.website](https://hahne.website/))
+and **PlenoptiCam** ([github.com/hahnec/plenopticam](https://github.com/hahnec/plenopticam)).
+
+PlenoptiCam was the starting point: it is how this project learned the Lytro raw
+format, the microlens structure, and what extracting a light field means. The
+first animations out of this camera came from it.
+
+The current pipeline was eventually rewritten for one specific reason, not out
+of merit: on the first-generation Lytro, PlenoptiCam's computed microlens
+centres are off by 3.76 px on average within a 10 px microlens, so sampling
+lands inside the neighbouring lens and the angular information is lost at the
+very first step. `PATCHES.md` records the fixes applied before reaching that
+conclusion.
+
+None of which reduces the debt: without PlenoptiCam this project would not have
+started, and rewriting was only possible because there was something to compare
+against.
+
+The `lyli` USB extractor is a fork of
+[martin-pr/lyli](https://github.com/martin-pr/lyli), which is what makes talking
+to the camera possible at all.
+
+## License
+
+GPL v3.0 — see `LICENSE`.

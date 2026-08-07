@@ -1,0 +1,227 @@
+:root {
+  --fundo: #131417;
+  --painel: #1b1d21;
+  --painel2: #232629;
+  --linha: #303439;
+  --texto: #e6e7e9;
+  --fraco: #9aa0a6;
+  --acento: #d9a441;
+  --boa: #6fbf73;
+  --incerta: #d9a441;
+  --ruim: #e0655b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--linha);
+  background: var(--painel);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+header h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: .04em; }
+header h1 span { color: var(--fraco); font-weight: 400; }
+.resumo { color: var(--fraco); font-size: 13px; }
+
+main { display: flex; align-items: flex-start; }
+
+/* ------------------------------------------------------------- galeria --- */
+
+#galeria {
+  width: 300px;
+  flex: none;
+  border-right: 1px solid var(--linha);
+  height: calc(100vh - 51px);
+  overflow-y: auto;
+  position: sticky;
+  top: 51px;
+}
+/* ------------------------------------------------------------- câmera --- */
+
+.camera-barra { padding: 10px 12px; border-bottom: 1px solid var(--linha); }
+.camera-botao { width: 100%; }
+.camera-estado { margin-top: 6px; font-size: 11px; line-height: 1.45; color: var(--fraco); }
+.camera-estado.viva { color: var(--boa); }
+.camera-estado.sem-ponte { color: var(--incerta); }
+.camera-estado code {
+  display: block; margin-top: 4px; padding: 5px 6px; border-radius: 4px;
+  background: #0006; color: var(--texto);
+  font: 10px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap;
+  overflow-wrap: anywhere; user-select: all;
+}
+
+.cam-topo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 4px; }
+.cam-grade {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.cam-item {
+  border: 1px solid var(--linha); border-radius: 5px; overflow: hidden;
+  background: var(--painel); cursor: pointer;
+}
+.cam-item.marcada { border-color: var(--acento); background: #2a2318; }
+.cam-item.baixada { opacity: .5; cursor: default; }
+.cam-miniatura {
+  position: relative; aspect-ratio: 1; background: var(--painel2);
+  display: flex; align-items: center; justify-content: center;
+}
+.cam-miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam-miniatura .ver { font-size: 11px; padding: 4px 9px; }
+.cam-info {
+  padding: 6px 8px; font: 11px/1.45 ui-monospace, Menlo, monospace; color: var(--fraco);
+}
+.cam-info b { color: var(--texto); font-weight: 600; }
+.cam-marca {
+  position: absolute; top: 5px; left: 5px; width: 15px; height: 15px;
+  border-radius: 3px; border: 1.5px solid #fff9; background: #0007;
+}
+.cam-item.marcada .cam-marca { background: var(--acento); border-color: var(--acento); }
+.cam-item.baixada .cam-marca { display: none; }
+
+.filtro {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--linha);
+  color: var(--fraco);
+  font-size: 12px;
+}
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+
+.cartao {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--painel2);
+  line-height: 0;
+}
+.cartao img { width: 100%; display: block; opacity: .82; transition: opacity .12s; }
+.cartao:hover img { opacity: 1; }
+.cartao.ativo { border-color: var(--acento); }
+.cartao .num {
+  position: absolute; left: 4px; bottom: 3px;
+  font: 500 11px/1.4 ui-monospace, Menlo, monospace;
+  color: #fff; text-shadow: 0 1px 3px #000;
+}
+.cartao .pontos { position: absolute; right: 4px; bottom: 5px; display: flex; gap: 3px; }
+.ponto { width: 6px; height: 6px; border-radius: 50%; background: #ffffff30; }
+.ponto.on { background: var(--acento); }
+.ponto.prof.on { background: var(--boa); }
+
+/* ------------------------------------------------------------- detalhe --- */
+
+.detalhe { flex: 1; padding: 20px 24px 120px; min-width: 0; }
+.vazio { color: var(--fraco); }
+
+.titulo { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.titulo h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.titulo .sub { color: var(--fraco); font-size: 13px; }
+
+.blocos { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 16px; }
+/* as imagens abaixo têm altura fixa e largura derivada da proporção; um
+   `max-width: 100%` aqui dentro resolveria contra um pai de largura zero e
+   zeraria a imagem junto */
+.bloco { min-width: min-content; }
+.bloco h3 {
+  margin: 0 0 8px; font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .08em; color: var(--fraco);
+}
+
+/* seleção da âncora */
+.palco { position: relative; display: inline-block; line-height: 0; cursor: crosshair; }
+/* dimensionado pela altura: as vistas são retrato (325x370) e travar a largura
+   jogava a metade de baixo da imagem para fora da janela */
+.palco img { display: block; height: 560px; width: auto; }
+.caixa {
+  position: absolute;
+  border: 1.5px solid var(--acento);
+  background: rgba(217,164,65,.14);
+  pointer-events: none;
+}
+.dica { color: var(--fraco); font-size: 12px; margin: 8px 0 0; max-width: 520px; }
+
+.veredito {
+  margin-top: 10px; padding: 10px 12px; border-radius: 5px;
+  background: var(--painel); border-left: 3px solid var(--linha);
+  max-width: 520px; font-size: 13px;
+}
+.veredito.boa { border-left-color: var(--boa); }
+.veredito.incerta { border-left-color: var(--incerta); }
+.veredito.ruim { border-left-color: var(--ruim); }
+.veredito.medindo { color: var(--fraco); }
+.veredito .nums {
+  font: 12px/1.6 ui-monospace, Menlo, monospace; color: var(--fraco); margin-top: 4px;
+}
+
+/* ações */
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+button {
+  font: inherit; color: var(--texto); background: var(--painel2);
+  border: 1px solid var(--linha); border-radius: 5px;
+  padding: 7px 13px; cursor: pointer;
+}
+button:hover:not(:disabled) { background: #2c3035; border-color: #454b52; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.principal { background: var(--acento); color: #1a1206; border-color: var(--acento); font-weight: 600; }
+button.principal:hover:not(:disabled) { background: #e8b455; }
+button .custo { color: #0004; }
+button:not(.principal) .custo { color: var(--fraco); }
+
+/* refoco */
+.refoco-palco img { display: block; height: 400px; width: auto; border-radius: 4px; }
+.refoco-controle { display: flex; align-items: center; gap: 10px; margin-top: 8px; width: 352px; }
+.refoco-controle input { flex: 1; accent-color: var(--acento); }
+.refoco-controle span { font: 12px ui-monospace, Menlo, monospace; color: var(--fraco); min-width: 44px; }
+
+/* saídas */
+.saidas { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+.saida { }
+.saida img,
+.saida video { display: block; height: 320px; width: auto; border-radius: 4px; background: #000; }
+
+/* o botão do mestre e o seletor de qual animação virar vídeo andam juntos */
+.grupo-video { display: inline-flex; gap: 6px; align-items: stretch; }
+.grupo-video select {
+  font: inherit; font-size: 13px; color: var(--texto); background: var(--painel2);
+  border: 1px solid var(--linha); border-radius: 5px; padding: 0 8px; cursor: pointer;
+}
+.saida figcaption { font-size: 12px; color: var(--fraco); margin-top: 5px; }
+
+.nota {
+  margin-top: 18px; padding: 12px 14px; border-radius: 5px;
+  background: var(--painel); color: var(--fraco); font-size: 13px; max-width: 760px;
+}
+.nota b { color: var(--texto); font-weight: 600; }
+
+/* ------------------------------------------------------------- console --- */
+
+.console {
+  position: fixed; right: 16px; bottom: 16px; width: 520px; max-width: calc(100vw - 32px);
+  background: var(--painel); border: 1px solid var(--linha); border-radius: 6px;
+  box-shadow: 0 8px 28px #0007; z-index: 20;
+}
+.console.oculto { display: none; }
+.console-topo {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; border-bottom: 1px solid var(--linha); font-size: 13px;
+}
+.console-topo button { padding: 1px 8px; background: none; border: none; color: var(--fraco); }
+.console pre {
+  margin: 0; padding: 10px 12px; max-height: 240px; overflow-y: auto;
+  font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--fraco); white-space: pre-wrap;
+}
+.console.recolhido pre { display: none; }
+.girando { display: inline-block; animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }

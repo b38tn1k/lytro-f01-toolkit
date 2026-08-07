@@ -1,0 +1,14 @@
+# Dependências do pipeline. São só quatro: todo o resto é biblioteca padrão.
+#
+# As versões são as testadas neste projeto. O limite NumPy <2 / SciPy <1.12 foi
+# herdado do PlenoptiCam, que já não é usado por nada — o código atual talvez
+# funcione com versões mais novas, mas isso não foi testado, e prefiro pinar o
+# que se sabe que funciona a afirmar compatibilidade que não medi.
+#
+# Quem quiser ampliar: rode o pipeline inteiro numa foto e confira as saídas
+# contra os números registrados no COMO_USAR.md.
+
+numpy>=1.24,<2
+scipy>=1.10,<1.12
+Pillow>=8.3,<11
+tifffile>=2021.7

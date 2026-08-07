@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lytro — campo de luz</title>
+<link rel="stylesheet" href="/interface/estilo.css">
+</head>
+<body>
+
+<header>
+  <h1>Lytro <span>F01</span></h1>
+  <div id="resumo" class="resumo"></div>
+</header>
+
+<main>
+  <aside id="galeria">
+    <div class="camera-barra" id="camera-barra">
+      <button id="abrir-camera" class="camera-botao">Importar da câmera</button>
+      <div class="camera-estado" id="camera-estado">verificando…</div>
+    </div>
+    <div class="filtro">
+      <label><input type="checkbox" id="so-prontas"> só as que têm campo extraído</label>
+    </div>
+    <div id="grade" class="grade"></div>
+  </aside>
+
+  <section id="detalhe" class="detalhe">
+    <p class="vazio">Escolha uma foto à esquerda.</p>
+  </section>
+</main>
+
+<div id="console" class="console oculto">
+  <div class="console-topo">
+    <span id="console-titulo"></span>
+    <button id="console-fechar" title="esconder">▾</button>
+  </div>
+  <pre id="console-log"></pre>
+</div>
+
+<script src="/interface/app.js"></script>
+</body>
+</html>

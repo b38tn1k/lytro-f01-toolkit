@@ -1,0 +1,23 @@
+# Dados: nada disto pertence ao repositório. São fotos suas, calibração da sua
+# unidade de câmera e saídas regeneráveis — juntos passam de 2 GB.
+fotos/
+jpg/
+campo/
+resultados/
+calib/
+.lixeira/
+.cache_interface/
+
+# Ambiente, criado pelo instalar.sh
+venv-pc/
+venv/
+__pycache__/
+*.pyc
+
+# Binários nativos: o `lyli` é um fork compilado de terceiros, específico de
+# macOS arm64, e traz obrigações de licença que quem distribui precisa assumir.
+# Fica de fora; o README explica como obtê-lo.
+lyli
+lib/
+
+.DS_Store
