@@ -541,6 +541,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return alvo
 
     def _estatico(self, alvo):
+        # Os arquivos da página vêm junto do código: se sumiram, não é pedido
+        # inválido — é o servidor rodando de uma pasta que já não existe, o que
+        # acontece ao apagar ou mover o projeto com o processo no ar. Um
+        # `{"erro": "interface/index.html"}` seco não diria nada disso.
+        if not ESTATICO.is_dir():
+            return self._envia(
+                f'A pasta interface/ não existe em {BASE}.\n\n'
+                f'O servidor foi iniciado de um diretório que foi apagado ou '
+                f'movido depois? Encerre este processo e suba de novo a partir '
+                f'da pasta atual do projeto.\n',
+                'text/plain; charset=utf-8', codigo=503)
         alvo = self._seguro(alvo.relative_to(BASE))
         tipo = mimetypes.guess_type(alvo.name)[0] or 'application/octet-stream'
         self._envia(alvo.read_bytes(), tipo, cabecalhos={'Cache-Control': 'no-store'})

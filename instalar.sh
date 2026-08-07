@@ -81,10 +81,18 @@ titulo "Calibração de fábrica"
 n=$(ls "$BASE"/calib/MOD_*.RAW 2>/dev/null | wc -l | tr -d ' ')
 if [ "$n" -gt 0 ]; then
 	ok "$n imagens brancas em calib/"
-else
+elif [ -x "$BASE/lyli" ]; then
 	aviso "calib/ vazio — sem isso não há campo de luz."
 	echo "        Com a câmera conectada:  sudo $BASE/lyli -t $BASE/calib"
 	echo "        São ~1 GB, e são específicas da sua câmera."
+else
+	# Não adianta mandar rodar `lyli -t` logo depois de dizer que o lyli falta:
+	# a instrução seria impossível de seguir. Aqui a ordem importa.
+	aviso "calib/ vazio, e sem o lyli não há como baixá-la."
+	echo "        A calibração vem da câmera e é específica da sua unidade."
+	echo "        Obtenha o lyli primeiro (veja o README), depois:"
+	echo "            sudo ./lyli -t ./calib"
+	echo "        Sem ela dá para revelar JPEG, mas não extrair campo de luz."
 fi
 
 titulo "Resumo"
