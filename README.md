@@ -5,9 +5,7 @@ oficial, que não roda em Mac Apple Silicon
 
 Refoco, paralaxe, mapa de profundidade e nuvem de pontos 3D, com interface HTML no navegador.
 
-## Instalar
-
-Três comandos, do zero:
+## Instalação
 
 ```bash
 git clone https://github.com/grmisiti/lytro-f01-toolkit.git
@@ -19,7 +17,7 @@ Não é preciso `chmod`: o bit de execução vem no repositório.
 
 O `instalar.sh` cria o ambiente virtual, instala as quatro dependências
 (numpy, scipy, Pillow, tifffile) e confere o resto. Pode rodar quantas vezes
-quiser — não apaga nada, e funciona de qualquer pasta.
+quiser sem apaga nada, e funciona de qualquer pasta.
 
 Ele avisa, sem interromper, sobre o que é opcional:
 
@@ -31,14 +29,14 @@ Precisa de Python 3.9 a 3.12. No macOS: `brew install python@3.11`.
 
 ## Calibração
 
-Antes do primeiro campo de luz, com a câmera conectada:
+Antes de gerar o primeiro processamento de campo de luz, rode o comando com a câmera conectada:
 
 ```
 sudo ./lyli -t ./calib
 ```
 
 São ~1 GB de imagens brancas gravadas na fábrica, que descrevem as microlentes
-**daquela unidade**.Os centros de microlente diferem, e é justamente
+**da unidade específica**. Os centros de microlente diferem, e é justamente
 a precisão deles que faz o refoco funcionar.
 
 ## Uso prático
@@ -106,20 +104,19 @@ Este projeto foi construído sobre o trabalho de **Christopher Hahne**
 ([hahne.website](https://hahne.website/)) e do **PlenoptiCam**
 ([github.com/hahnec/plenopticam](https://github.com/hahnec/plenopticam)).
 
-O PlenoptiCam foi o ponto de partida: foi por ele que este projeto entendeu o
+O PlenoptiCam foi o ponto de partida. Por ele, este projeto entendeu o
 formato bruto da Lytro, a estrutura das microlentes e o que significa extrair um
 campo de luz. As primeiras animações que saíram desta câmera vieram dele.
 
 O pipeline atual (`campo_luz.py`) acabou sendo reescrito específicamente por limitações
 na Lytro de 1ª geração, onde os centros de microlente calculados pelo
-PlenoptiCam erram 3,76 px em média, numa microlente de 10 px, e a informação
+PlenoptiCam diferem 3,76 px em média, numa microlente de 10 px, e a informação
 angular se perde logo na primeira etapa.
 O `PATCHES.md` registra as correções que foram aplicadas antes dessa conclusão,
 e o `COMO_USAR.md` traz a comparação medida entre os dois caminhos.
 
-O extrator USB `lyli` é um fork de
-[martin-pr/lyli](https://github.com/martin-pr/lyli), que é o que torna possível
-falar com a câmera sem o software oficial.
+O extrator USB `lyli` é um fork de [martin-pr/lyli](https://github.com/martin-pr/lyli),
+que é o que torna possível falar com a câmera sem o software oficial.
 
 ## Licença
 
