@@ -29,14 +29,21 @@ and place the executable at the project root with its libraries in `lib/`.
 
 ## Install
 
-```
+Three commands, from scratch:
+
+```bash
+git clone https://github.com/grmisiti/lytro-f01-toolkit.git
+cd lytro-f01-toolkit
 ./instalar.sh
 ```
 
-Creates the virtualenv, installs the four dependencies (numpy, scipy, Pillow,
-tifffile) and checks the rest. Safe to re-run; it deletes nothing.
+No `chmod` needed — the executable bit ships with the repository.
 
-The project works from any directory — there are no absolute paths anywhere.
+`instalar.sh` creates the virtualenv, installs the four dependencies (numpy,
+scipy, Pillow, tifffile) and checks the rest. Safe to re-run; it deletes
+nothing, and works from any directory — there are no absolute paths anywhere.
+
+Requires Python 3.9 to 3.12. On macOS: `brew install python@3.11`.
 
 ## Factory calibration is per-camera
 
@@ -52,7 +59,10 @@ centres differ, and their precision is exactly what makes refocus work.
 
 ## Use
 
-```
+All commands run from inside the project folder:
+
+```bash
+./instalar.sh    # once, at install time (and whenever you want to re-check)
 ./iniciar.sh     # camera bridge + interface + browser
 ./abrir.sh       # interface only, no camera, no password
 ```
@@ -63,6 +73,12 @@ and generate animations, depth maps and point clouds.
 
 `iniciar.sh` asks for your sudo password once: `lyli` needs root for direct USB
 access. Only the bridge runs privileged — the web server does not.
+
+Without a camera at hand, `abrir.sh` is enough: it asks for no password and
+processes any `.RAW` files already in `fotos/`.
+
+Every step also works from the command line, for batch or scripted use — see
+`COMO_USAR.md`.
 
 ## Approach
 

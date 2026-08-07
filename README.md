@@ -1,22 +1,33 @@
-# lytro-extract
+# lytro-f01-toolkit
 
 Importa e processa fotos de uma **Lytro de 1ª geração (F01)** sem o software
 oficial, que não roda em Mac Apple Silicon
 
 Refoco, paralaxe, mapa de profundidade e nuvem de pontos 3D, com interface HTML no navegador.
 
-
 ## Instalar
 
-```
+Três comandos, do zero:
+
+```bash
+git clone https://github.com/grmisiti/lytro-f01-toolkit.git
+cd lytro-f01-toolkit
 ./instalar.sh
 ```
 
-Cria o ambiente virtual, instala as dependências e confere todo o pipeline.
+Não é preciso `chmod`: o bit de execução vem no repositório.
+
+O `instalar.sh` cria o ambiente virtual, instala as quatro dependências
+(numpy, scipy, Pillow, tifffile) e confere o resto. Pode rodar quantas vezes
+quiser — não apaga nada, e funciona de qualquer pasta.
+
+Ele avisa, sem interromper, sobre o que é opcional:
 
 - **ffmpeg** — só para as saídas em vídeo (`brew install ffmpeg`)
 - **lyli** — só para importar da câmera
 - **calibração** — veja abaixo
+
+Precisa de Python 3.9 a 3.12. No macOS: `brew install python@3.11`.
 
 ## Calibração
 
@@ -32,18 +43,27 @@ a precisão deles que faz o refoco funcionar.
 
 ## Uso prático
 
-```
+Todos os comandos rodam de dentro da pasta do projeto:
+
+```bash
+./instalar.sh       # uma vez, na instalação (e sempre que quiser conferir)
 ./iniciar.sh        # ponte com a câmera + interface no navegador
 ./abrir.sh          # só abre a interface, sem necessidade de câmera e ponte
 ```
 
 A interface abre em `localhost:8765`. De lá, é possível importar da câmera,
 pré-visualizar antes de transferir, extrair o campo de luz, escolher a âncora
-com o mouse e gerar animações, profundidade e nuvem de pontos...
+com o mouse e gerar animações, profundidade e nuvem de pontos.
 
 O `iniciar.sh` exige a senha do sudo (sistema) uma vez: o `lyli` precisa de root
-para falar com o USB e se comunicar com a câmera.
-Só a ponte roda com privilégio;
+para falar com o USB e se comunicar com a câmera. Só a ponte roda com
+privilégio — o servidor da página, não.
+
+Sem câmera à mão, o `abrir.sh` é o suficiente: ele não pede senha e serve para
+processar `.RAW` que já estejam em `fotos/`.
+
+Cada etapa também funciona por linha de comando, para automatizar ou processar
+em lote — veja o `COMO_USAR.md`.
 
 ## Estrutura
 
