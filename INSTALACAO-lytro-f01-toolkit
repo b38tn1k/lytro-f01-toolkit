@@ -93,7 +93,7 @@ else
 	aviso "calib/ vazio, e sem o lyli não há como baixá-la."
 	echo "        A calibração vem da câmera e é específica da sua unidade."
 	echo "        Obtenha o lyli primeiro (veja o README), depois:"
-	echo "            sudo ./lyli -t ./calib"
+	echo "            sudo ./codigo/lyli -t ./calib"
 	echo "        Sem ela dá para revelar JPEG, mas não extrair campo de luz."
 fi
 
