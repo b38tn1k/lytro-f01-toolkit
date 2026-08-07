@@ -45,6 +45,27 @@ nothing, and works from any directory — there are no absolute paths anywhere.
 
 Requires Python 3.9 to 3.12. On macOS: `brew install python@3.11`.
 
+## Photos already on disk
+
+To process `.RAW` files from a backup, from someone else, or from an old
+folder, without going through the camera:
+
+```bash
+./.venv/bin/python codigo/importar_disco.py ~/path/to/photos --simular
+./.venv/bin/python codigo/importar_disco.py ~/path/to/photos --converter
+```
+
+`--simular` is a dry run. It searches recursively, copies (never moves, unless
+`--mover`), numbers on from whatever `fotos/` already holds, and skips what is
+already in.
+
+**Every `.RAW` needs its `.TXT` beside it** — white balance, colour matrix,
+gamma, and the zoom/focus that select the calibration all come from it. A lone
+`.RAW` is refused, with the reason. The `.128` thumbnail is optional.
+
+`.lfp` files from Lytro Desktop are a different, packed format this script does
+not open.
+
 ## Factory calibration is per-camera
 
 Before the first light field, with the camera connected:

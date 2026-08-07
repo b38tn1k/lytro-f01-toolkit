@@ -27,6 +27,28 @@ Ele avisa, sem interromper, sobre o que é opcional:
 
 Precisa de Python 3.9 a 3.12. No macOS: `brew install python@3.11`.
 
+## Fotos que já estão no disco
+
+Para processar `.RAW` de um backup, de outra pessoa ou de uma pasta antiga, sem
+passar pela câmera:
+
+```bash
+./.venv/bin/python codigo/importar_disco.py ~/caminho/das/fotos --simular
+./.venv/bin/python codigo/importar_disco.py ~/caminho/das/fotos --converter
+```
+
+O `--simular` mostra o que faria sem tocar em nada. Ele procura recursivamente,
+copia (nunca move, salvo `--mover`), numera continuando de onde `fotos/` parou e
+não reimporta o que já entrou.
+
+**Cada `.RAW` precisa do seu `.TXT` ao lado.** Dele saem o balanço de branco, a
+matriz de cor e a gama da revelação, além do zoom e foco que escolhem a
+calibração. Um `.RAW` sozinho é recusado, e o script diz por quê. O `.128`, a
+miniatura, é opcional.
+
+Arquivos `.lfp` do Lytro Desktop são um formato empacotado diferente, que este
+script não abre.
+
 ## Calibração
 
 Antes de gerar o primeiro processamento de campo de luz, rode o comando com a câmera conectada:
