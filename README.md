@@ -3,7 +3,7 @@
 Importa e processa fotos de uma **Lytro de 1ª geração (F01)** sem o software
 oficial, que não roda em Mac Apple Silicon
 
-Refoco, paralaxe, mapa de profundidade e nuvem de pontos 3D, com interface HTML no navegador.
+Cria refoco, paralaxe, mapa de profundidade e nuvem de pontos 3D, com interface HTML no navegador.
 
 ## Instalação
 
@@ -13,24 +13,25 @@ cd lytro-f01-toolkit
 ./INSTALACAO-lytro-f01-toolkit
 ```
 
-Não é preciso `chmod`: o bit de execução vem no repositório.
+A instalação não necessita de `chmod`: o bit de execução vem no repositório.
 
-O `INSTALACAO-lytro-f01-toolkit` cria o ambiente virtual, instala as quatro dependências
-(numpy, scipy, Pillow, tifffile) e confere o resto. Pode rodar quantas vezes
-quiser sem apaga nada, e funciona de qualquer pasta.
+O arquivo `INSTALACAO-lytro-f01-toolkit` cria um ambiente virtual, instala as quatro dependências e
+(numpy, scipy, Pillow, tifffile). Pode rodar quantas vezes
+quiser sem apaga nada original da câmera, e funciona de qualquer pasta raiz.
 
-Ele avisa, sem interromper, sobre o que é opcional:
+Ele avisa, sem interromper, sobre o pontos opcionalis:
 
 - **ffmpeg** — só para as saídas em vídeo (`brew install ffmpeg`)
 - **lyli** — só para importar da câmera
 - **calibração** — veja abaixo
 
-Precisa de Python 3.9 a 3.12. No macOS: `brew install python@3.11`.
+**Necessita de Python 3.9 a 3.12.**
+Instalação no macOS: `brew install python@3.11`.
 
-## Fotos que já estão no disco
+## Processamento de imagens que já estão no disco:
 
 Para processar `.RAW` de um backup, de outra pessoa ou de uma pasta antiga, sem
-passar pela câmera:
+passar pela câmera, rode:
 
 ```bash
 ./.venv/bin/python codigo/importar_disco.py ~/caminho/das/fotos --simular
@@ -43,11 +44,11 @@ não reimporta o que já entrou.
 
 **Cada `.RAW` precisa do seu `.TXT` ao lado.** Dele saem o balanço de branco, a
 matriz de cor e a gama da revelação, além do zoom e foco que escolhem a
-calibração. Um `.RAW` sozinho é recusado, e o script diz por quê. O `.128`, a
-miniatura, é opcional.
+calibração. Um arquivo `.RAW` sozinho é recusado, e o script diz por quê. O `.128`.
+A criação de miniaturas é opcional.
 
 Arquivos `.lfp` do Lytro Desktop são um formato empacotado diferente, que este
-script não abre.
+script não consegue rodar ainda.
 
 ## Calibração
 
@@ -79,15 +80,17 @@ O `CONECTAR-lytro-f01-toolkit` exige a senha do sudo (sistema) uma vez: o `lyli`
 para falar com o USB e se comunicar com a câmera. Só a ponte roda com
 privilégio — o servidor da página, não.
 
-Sem câmera à mão, o `ABRIR-lytro-f01-toolkit` é o suficiente: ele não pede senha e serve para
-processar `.RAW` que já estejam em `fotos/`.
+Sem câmera à mão, o `ABRIR-lytro-f01-toolkit` é suficiente!
+Não é necessário senha, e serve para
+processar arquivos `.RAW` que já estejam em `fotos/`.
 
 Cada etapa também funciona por linha de comando, para automatizar ou processar
 em lote — veja o `COMO_USAR.md`.
 
 ## Estrutura
 
-Na raiz fica só o que você usa; o resto está guardado em pastas.
+Na pasta raiz estão os comandos essenciais para instalação/atualização e uso.
+Demais comandos individuais estão divididos em pastas específicas.
 
 | na raiz | |
 |---|---|
@@ -95,8 +98,8 @@ Na raiz fica só o que você usa; o resto está guardado em pastas.
 | `CONECTAR-lytro-f01-toolkit` | ponte com a câmera + interface |
 | `ABRIR-lytro-f01-toolkit` | só a interface |
 
-Os três são executáveis **sem extensão** de propósito: no Finder abrem no
-Terminal com um duplo clique, o que não aconteceria com `.sh`.
+Os três são executáveis **sem extensão** de propósito. Assim, pelo finder,
+podem ser executadas pelo Terminal apenmas com um duplo clique.
 
 | pastas | |
 |---|---|
@@ -105,8 +108,10 @@ Terminal com um duplo clique, o que não aconteceria com `.sh`.
 | `legado/` | scripts do caminho antigo, mantidos para referência |
 | `.venv/` | o ambiente, criado na instalação (oculto) |
 
-Os dados ficam em `fotos/` (bruto), `jpg/` (revelado), `calib/` (calibração) e
-`campo/` (saídas), todos criados na primeira execução, na raiz.
+Os arquivods importados são guardados em `fotos/` (bruto),
+arquivos processados em `jpg/` (revelado),
+arquivos internos de calibraçãi em `calib/` (calibração)
+e arquivos processados em `campo/` (saídas), todos criados na primeira execução.
 
 Dentro de `codigo/`: `interface.py` e `interface/` são o servidor e a página;
 `ponte_camera.py` é o único processo que roda como root; `campo_luz.py` vai do
@@ -115,7 +120,7 @@ derivados que leem as vistas; `converter.py` revela os `.RAW` em JPEG.
 
 ## O que roda e onde
 
-Duas metades com exigências bem diferentes:
+Duas metades do processo com exigências e autorizaçõa diferentes:
 
 | | precisa de | roda em |
 |---|---|---|
@@ -123,14 +128,14 @@ Duas metades com exigências bem diferentes:
 | **Importar** da câmera | o binário `lyli`, nativo | só macOS Apple Silicon |
 
 O `lyli` é compilado para arm64 e depende do OpenCV do Homebrew. Sem ele o
-projeto continua fazendo tudo, exceto falar com a câmera — É possível receber os
+projeto continua fazendo tudo, exceto se comunicar com a câmera — É possível receber os
 `.RAW` de outra pessoa e processar em qualquer máquina.
 
 **O binário não vem no repositório.** É um fork compilado de terceiros e só
 serve a uma plataforma. Para tê-lo, compile
 [martin-pr/lyli](https://github.com/martin-pr/lyli) e coloque o executável e
-suas bibliotecas na raiz do projeto e em `lib/`. O `INSTALACAO-lytro-f01-toolkit` detecta a
-ausência e segue sem interromper.
+suas bibliotecas na raiz do projeto e em `lib/`.
+O `INSTALACAO-lytro-f01-toolkit` detecta a ausência e segue sem interromper.
 
 ## Créditos
 
