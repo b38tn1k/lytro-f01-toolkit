@@ -59,7 +59,7 @@ def carregar(pasta):
         i, j = (int(v) for v in f.stem.split('_'))
         vistas[(i, j)] = np.asarray(Image.open(f).convert('RGB'), np.float32) / 255
     if not vistas:
-        raise SystemExit(f'nenhuma vista em {pasta}/vistas — rode o campo_luz.py antes')
+        raise SystemExit(f'No views in {pasta}/vistas — extract the light field first')
     return vistas
 
 
@@ -89,8 +89,8 @@ def inclinacao_ancora(vistas, N, box):
 
     dv, cv = desloc(vistas[(0, C)], vistas[(N - 1, C)], 0)
     du, cu = desloc(vistas[(C, 0)], vistas[(C, N - 1)], 1)
-    print(f'  âncora: {dv:+.2f} px na vertical (corr {cv:.2f}), '
-          f'{du:+.2f} px na horizontal (corr {cu:.2f})')
+    print(f'  Anchor: {dv:+.2f} px vertically (corr {cv:.2f}), '
+          f'{du:+.2f} px horizontally (corr {cu:.2f})')
     return dv / (N - 1), du / (N - 1)
 
 
@@ -118,7 +118,7 @@ def faixa_de_foco(dst, padrao=(0.5, -0.5)):
         return padrao
     d = np.load(p)
     perto, longe = np.percentile(d, 97), np.percentile(d, 3)
-    print(f'  faixa de foco vinda do mapa de profundidade: {perto:+.2f} -> {longe:+.2f}')
+    print(f'  Focus range from depth map: {perto:+.2f} -> {longe:+.2f}')
     return (float(perto), float(longe))
 
 
@@ -151,7 +151,7 @@ def combinado(vistas, N, dst, ms, quadros_n=24, sigma=1.6, faixa=None):
                                   ((i - C) * s * FATOR_VERT, (j - C) * s, 0),
                                   order=1, mode='nearest')
         saida.append(para_imagem(acc, margem))
-        print(f'  quadro {n+1}/{quadros_n}  vista x={jc:.2f}  foco s={s:+.2f}')
+        print(f'  Frame {n+1}/{quadros_n}  view x={jc:.2f}  focus s={s:+.2f}')
 
     ciclo = saida + saida[-2:0:-1]
     salvar_gif(ciclo, dst / 'combinado.gif', ms)
@@ -187,7 +187,7 @@ def orbital(vistas, N, dst, ms, box, passos=24, raio=None):
 
     margem = int(np.ceil(max(abs(incl_v), abs(incl_h)) * C)) + 2
     quadros = [para_imagem(a, margem) for a in saida]
-    print(f'  {len(set(vistos))} vistas distintas no círculo de raio {raio}')
+    print(f'  {len(set(vistos))} distinct views on a circle of radius {raio}')
     salvar_gif(quadros, dst / 'orbital.gif', ms)
 
 
@@ -201,7 +201,7 @@ def quadros_lateral(vistas, N, box, passos, sigma=1.6, ordem=1):
     C = (N - 1) / 2
     incl_v, incl_h = inclinacao_ancora(vistas, N, box)
     s = incl_h
-    print(f'  foco travado em s={s:+.2f}, o plano da âncora')
+    print(f'  Focus locked at s={s:+.2f}, anchor plane')
 
     ii = np.array([k[0] for k in vistas])
     jj = np.array([k[1] for k in vistas])
@@ -273,7 +273,7 @@ def quadros_orbital_suave(vistas, N, box, passos, sigma=0.9):
     C = (N - 1) / 2
     incl_v, incl_h = inclinacao_ancora(vistas, N, box)
     s = incl_h
-    print(f'  foco travado em s={s:+.2f}, o plano da âncora')
+    print(f'  Focus locked at s={s:+.2f}, anchor plane')
 
     ii = np.array([k[0] for k in vistas])
     jj = np.array([k[1] for k in vistas])
@@ -374,11 +374,11 @@ def escrever_video(quadros, dst, nome, fps=24, codec='h264', com_mov=False):
     for n, q in enumerate(quadros):
         q.save(pasta / f'{n:04d}.png')
     larg, alt = quadros[0].size
-    print(f'  -> {pasta}/  ({len(quadros)} quadros PNG, {larg}x{alt}) — o mestre sem perdas')
+    print(f'  -> {pasta}/  ({len(quadros)} PNG frames, {larg}x{alt}) — lossless master')
 
     if shutil.which('ffmpeg') is None:
-        print('  ffmpeg não encontrado: fica só a sequência PNG. Para o vídeo: '
-              'brew install ffmpeg')
+        print('  FFmpeg unavailable. Only PNG frames saved. '
+              'Install FFmpeg to export video.')
         return
 
     # H.264 em 4:2:0 exige lados pares; corto até um pixel em vez de preencher,
@@ -391,7 +391,7 @@ def escrever_video(quadros, dst, nome, fps=24, codec='h264', com_mov=False):
                   '-pix_fmt', 'yuv420p', '-tag:v', 'hvc1'], '.mp4'),
     }
     if codec not in perfis:
-        print(f'  codec desconhecido: {codec}')
+        print(f'  Unknown codec: {codec}')
         return
     args, ext = perfis[codec]
 
@@ -401,7 +401,7 @@ def escrever_video(quadros, dst, nome, fps=24, codec='h264', com_mov=False):
            '-vf', escala, *args, str(alvo)]
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0:
-        print(f'  ffmpeg falhou: {p.stderr.strip()[:200]}')
+        print(f'  ffmpeg failed: {p.stderr.strip()[:200]}')
     else:
         mb = alvo.stat().st_size / 1e6
         print(f'  -> {alvo}  ({fps} fps, {len(quadros)/fps:.1f} s, {mb:.1f} MB, {codec})')
@@ -413,9 +413,9 @@ def escrever_video(quadros, dst, nome, fps=24, codec='h264', com_mov=False):
                '-c:v', 'qtrle', '-pix_fmt', 'rgb24', str(mov)]
         p = subprocess.run(cmd, capture_output=True, text=True)
         if p.returncode == 0:
-            print(f'  -> {mov}  (QuickTime RLE, sem perdas, {mov.stat().st_size/1e6:.1f} MB)')
+            print(f'  -> {mov}  (QuickTime RLE, lossless, {mov.stat().st_size/1e6:.1f} MB)')
         else:
-            print(f'  ffmpeg (mov) falhou: {p.stderr.strip()[:200]}')
+            print(f'  ffmpeg (mov) failed: {p.stderr.strip()[:200]}')
 
 
 def main():
@@ -444,20 +444,20 @@ def main():
     vistas = carregar(dst)
     N = max(k[0] for k in vistas) + 1
     h, w = vistas[(0, 0)].shape[:2]
-    print(f'{len(vistas)} vistas ({N}x{N}), {h}x{w}')
+    print(f'{len(vistas)} views ({N}x{N}), {h}x{w}')
 
     if args.ancora:
         box = tuple(int(v) for v in args.ancora.split(','))
     else:
         box = (w // 3, h // 3, 2 * w // 3, 2 * h // 3)
-        print(f'sem âncora informada, usando o centro: {box}')
+        print(f'No anchor selected. Using the center: {box}')
 
     if not (args.combinado or args.orbital or args.lateral or args.foco):
         args.lateral = args.orbital = True
 
     def saida(nome, gera_quadros, gera_gif):
         if args.video:
-            print(f'{nome} — vídeo ({args.passos} passos a {args.fps} fps):')
+            print(f'{nome} — video ({args.passos} frames at {args.fps} fps):')
             escrever_video(gera_quadros(), dst, nome, args.fps, args.codec, args.mov)
         else:
             print(f'{nome}:')

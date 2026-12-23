@@ -182,7 +182,7 @@ def vistas_das_bordas(n):
     p = pasta_campo(n) / 'vistas'
     arquivos = sorted(p.glob('*.png'))
     if not arquivos:
-        raise FileNotFoundError('sem vistas — rode a extração do campo antes')
+        raise FileNotFoundError('Extract the light field first.')
     N = int(round(len(arquivos) ** 0.5))
     C = N // 2
 
@@ -230,14 +230,11 @@ def medir_ancora(n, box):
     corr = min(cv, cu)
 
     if corr >= CORR_BOA:
-        veredito, msg = 'boa', 'Âncora firme: tem textura ou borda para o alinhamento se apoiar.'
+        veredito, msg = 'boa', 'Stable anchor. This area has enough texture for alignment.'
     elif corr >= CORR_RUIM:
-        veredito, msg = 'incerta', ('Correlação no meio do caminho. Deve funcionar, mas uma '
-                                    'borda nítida por perto daria margem maior.')
+        veredito, msg = 'incerta', 'Fair match. A sharper edge nearby may give better alignment.'
     else:
-        veredito, msg = 'ruim', ('Superfície lisa demais: o alinhamento vai escorregar e a '
-                                 'âncora não fica parada. Selecione uma borda ou uma região '
-                                 'com textura.')
+        veredito, msg = 'ruim', 'The anchor may drift. Choose a sharp edge or a textured area.'
     return {'corr': corr, 'corr_v': cv, 'corr_h': cu, 'desl_v': dv, 'desl_h': du,
             'varredura': float(np.hypot(dv, du)), 'veredito': veredito, 'mensagem': msg,
             'grade': N}
@@ -394,7 +391,7 @@ def iniciar_importacao(escolhidas):
     global _tarefa, _proximo_id
     with _tarefa_lock:
         if _tarefa is not None and _tarefa.ativa():
-            raise RuntimeError(f'já rodando: {_tarefa.acao}')
+            raise RuntimeError(f'Already running: {_tarefa.acao}')
         _proximo_id += 1
         _tarefa = Importacao(_proximo_id, escolhidas)
         return _tarefa.json()
@@ -406,16 +403,16 @@ def iniciar_tarefa(acao, n, box, modo=None):
     cmd = [sys.executable, str(CODIGO / script), str(n), *fixos]
     if acao == 'video':
         if modo not in MODOS_VIDEO:
-            raise ValueError(f'modo de vídeo desconhecido: {modo}')
+            raise ValueError(f'Unknown video mode: {modo}')
         cmd += [f'--{modo}']
     if usa_ancora:
         if not box:
-            raise ValueError('esta ação precisa de uma âncora')
+            raise ValueError('Select an anchor first.')
         cmd += ['--ancora', ','.join(str(int(v)) for v in box)]
 
     with _tarefa_lock:
         if _tarefa is not None and _tarefa.ativa():
-            raise RuntimeError(f'já rodando: {_tarefa.acao} da foto {_tarefa.n}')
+            raise RuntimeError(f'Already running: {_tarefa.acao} for photo {_tarefa.n}')
         _proximo_id += 1
         _tarefa = Tarefa(_proximo_id, acao, n, cmd)
         # as vistas mudam quando o campo é reextraído; a medida da âncora não
@@ -494,7 +491,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 # par (id, nome) volta a existir apontando para outra cena
                 v = parse_qs(urlparse(self.path).query).get('v', ['0'])[0]
                 return self._miniatura_camera(int(partes[0]), unquote(partes[1]), v)
-            return self._erro('rota desconhecida', 404)
+            return self._erro('Unknown route', 404)
         except ConnectionError as e:
             return self._erro(e, 503)
         except FileNotFoundError as e:
@@ -509,12 +506,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if caminho == '/api/ancora':
                 box = [int(v) for v in dados['box']]
                 if box[2] - box[0] < 12 or box[3] - box[1] < 12:
-                    return self._erro('seleção pequena demais para medir (mínimo 12 px)')
+                    return self._erro('Select an area at least 12 pixels wide and high.')
                 return self._json(medir_ancora(int(dados['n']), box))
             if caminho == '/api/tarefa':
                 acao = dados['acao']
                 if acao not in ACOES:
-                    return self._erro(f'ação desconhecida: {acao}')
+                    return self._erro(f'Unknown action: {acao}')
                 return self._json(iniciar_tarefa(acao, int(dados['n']),
                                                  dados.get('box'), dados.get('modo')))
             if caminho == '/api/camera/sondar':
@@ -524,9 +521,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if caminho == '/api/camera/importar':
                 escolhidas = dados.get('escolhidas') or []
                 if not escolhidas:
-                    return self._erro('nenhuma foto selecionada')
+                    return self._erro('No photo selected')
                 return self._json(iniciar_importacao(escolhidas))
-            return self._erro('rota desconhecida', 404)
+            return self._erro('Unknown route', 404)
         except ConnectionError as e:
             return self._erro(e, 503)
         except RuntimeError as e:
@@ -574,7 +571,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         16 MB do RAW.
         """
         if not re.match(r'^IMG_\d{4}$', nome):
-            raise FileNotFoundError(f'nome inválido: {nome}')
+            raise FileNotFoundError(f'Invalid name: {nome}')
         CACHE.mkdir(exist_ok=True)
         seguro = re.sub(r'[^A-Za-z0-9]+', '', versao)[:16] or '0'
         destino = CACHE / f'cam_{id_:03d}_{nome}_{seguro}.png'
@@ -588,7 +585,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _miniatura(self, n, largura=280):
         origem = jpg_de(n)
         if origem is None:
-            raise FileNotFoundError(f'sem JPEG da foto {n} — rode o converter.py')
+            raise FileNotFoundError(f'sem JPEG for photo {n} — rode o converter.py')
         CACHE.mkdir(exist_ok=True)
         destino = CACHE / f'min_{n:03d}_{int(origem.stat().st_mtime)}.jpg'
         if not destino.exists():
@@ -618,8 +615,8 @@ def main():
     fotos = numero_das_fotos()
     prontas = sum(1 for n in fotos if estado(n)['vistas'])
     url = f'http://localhost:{args.porta}/'
-    print(f'{len(fotos)} fotos, {prontas} com campo de luz extraído')
-    print(f'-> {url}   (ctrl-c para encerrar)')
+    print(f'{len(fotos)} photos, {prontas} processed')
+    print(f'-> {url}   (Ctrl+C to quit)')
 
     if not args.sem_navegador:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
@@ -628,7 +625,7 @@ def main():
         try:
             srv.serve_forever()
         except KeyboardInterrupt:
-            print('\nencerrado')
+            print('\nStopped')
     return 0
 
 

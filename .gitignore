@@ -21,3 +21,8 @@ codigo/lyli
 codigo/lib/
 
 .DS_Store
+
+# Per-camera identity and local transfers
+.camera-id
+transfer.log
+*.part

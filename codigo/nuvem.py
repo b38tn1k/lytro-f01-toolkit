@@ -87,8 +87,8 @@ def nuvem(foto, plano_focal, conf_min, entrada='campo'):
     op = optica(txt)
     inv_z, k, base = geometria(s, op, plano_focal)
 
-    print(f'base entre vistas vizinhas: {base*1e3:.3f} mm')
-    print(f'constante de disparidade:   {k:.3f} 1/m por unidade de s')
+    print(f'Baseline between adjacent views: {base*1e3:.3f} mm')
+    print(f'Disparity constant:   {k:.3f} 1/m per unit of s')
 
     # Um ponto com 1/Z <= 0 estaria além do infinito: sinal de que o plano focal
     # escolhido é longe demais para esta cena. Vale avisar em vez de gerar
@@ -96,8 +96,8 @@ def nuvem(foto, plano_focal, conf_min, entrada='campo'):
     invalidos = inv_z <= 1e-6
     if invalidos.any():
         limite = 1.0 / (k * max(-s.min(), 1e-9))
-        print(f'AVISO: {invalidos.mean()*100:.1f}% dos pontos ficariam além do '
-              f'infinito. Para esta cena o plano focal precisa ser menor que '
+        print(f'Warning: {invalidos.mean()*100:.1f}% of points would fall beyond '
+              f'infinity. Choose a focal distance below '
               f'{limite:.2f} m.')
 
     Z = np.where(invalidos, np.nan, 1.0 / np.maximum(inv_z, 1e-6))
@@ -114,12 +114,12 @@ def nuvem(foto, plano_focal, conf_min, entrada='campo'):
     pts = np.stack([X[bons], Y[bons], Z[bons]], 1).astype(np.float32)
     rgb = cor[bons]
 
-    print(f'{bons.sum()} pontos de {bons.size} '
-          f'({bons.mean()*100:.0f}%, confiança > {conf_min})')
+    print(f'{bons.sum()} points out of {bons.size} '
+          f'({bons.mean()*100:.0f}%, confidence > {conf_min})')
     if len(pts):
-        print(f'distâncias: {np.percentile(pts[:,2],2)*100:.1f} cm (perto) a '
-              f'{np.percentile(pts[:,2],98)*100:.1f} cm (longe)')
-        print(f'extensão:   X {np.ptp(pts[:,0])*100:.1f} cm, Y {np.ptp(pts[:,1])*100:.1f} cm')
+        print(f'Distances: {np.percentile(pts[:,2],2)*100:.1f} cm (near) to '
+              f'{np.percentile(pts[:,2],98)*100:.1f} cm (far)')
+        print(f'Extent:   X {np.ptp(pts[:,0])*100:.1f} cm, Y {np.ptp(pts[:,1])*100:.1f} cm')
     return pts, rgb, dst
 
 
@@ -194,10 +194,10 @@ def orbita(pts, rgb, dst, passos=96, fps=24, elev=0.18):
         ang = 2 * np.pi * n / passos
         render(pts, rgb, ang=ang * 0.35 - 0.17, elev=elev * np.sin(ang)).save(
             pasta / f'{n:04d}.png')
-    print(f'-> {pasta}/  ({passos} quadros)')
+    print(f'-> {pasta}/  ({passos} frames)')
 
     if shutil.which('ffmpeg') is None:
-        print('   ffmpeg não encontrado: fica a sequência PNG')
+        print('   FFmpeg unavailable. Saved the PNG sequence.')
         return
     alvo = dst / 'nuvem.mp4'
     p = subprocess.run(['ffmpeg', '-y', '-loglevel', 'error',
@@ -206,7 +206,7 @@ def orbita(pts, rgb, dst, passos=96, fps=24, elev=0.18):
                         '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
                         str(alvo)], capture_output=True, text=True)
     if p.returncode:
-        print(f'   ffmpeg falhou: {p.stderr.strip()[:200]}')
+        print(f'   ffmpeg failed: {p.stderr.strip()[:200]}')
     else:
         print(f'-> {alvo}  ({alvo.stat().st_size/1e6:.1f} MB)')
 
@@ -225,7 +225,7 @@ def main():
 
     pts, rgb, dst = nuvem(args.foto, args.plano_focal, args.confianca, args.entrada)
     if not len(pts):
-        print('nenhum ponto sobrou — baixe o limiar de confiança')
+        print('No points remain. Lower the confidence threshold.')
         return 1
     salvar_ply(pts, rgb, dst / 'nuvem.ply')
     # Ângulo modesto de propósito. A nuvem é 2,5D — vem de um ponto de vista só,

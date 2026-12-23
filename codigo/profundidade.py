@@ -62,7 +62,7 @@ def carregar(pasta):
         cor[(i, j)] = im
         vistas[(i, j)] = np.fft.fftn(im.mean(axis=2))
     if not vistas:
-        raise SystemExit(f'nenhuma vista em {pasta}/vistas — rode o campo_luz.py antes')
+        raise SystemExit(f'No views in {pasta}/vistas — extract the light field first')
     return vistas, cor
 
 
@@ -81,7 +81,7 @@ def main():
     N = max(k[0] for k in fft) + 1
     C = (N - 1) / 2
     forma = cor[(0, 0)].shape[:2]
-    print(f'{len(fft)} vistas ({N}x{N}), {forma[0]}x{forma[1]}')
+    print(f'{len(fft)} views ({N}x{N}), {forma[0]}x{forma[1]}')
 
     esses = np.arange(-args.alcance, args.alcance + args.passo / 2, args.passo)
     custos = np.empty((len(esses),) + forma, np.float32)
@@ -96,7 +96,7 @@ def main():
         n = len(fft)
         var = np.maximum(soma2 / n - (soma / n) ** 2, 0)
         custos[k] = gaussian_filter(var, 1.2)
-    print('custos calculados')
+    print('Matching costs calculated')
 
     melhor = custos.argmin(axis=0)
 
@@ -149,8 +149,8 @@ def main():
     salvar('confianca.png', conf)
     np.save(pasta / 'profundidade.npy', preenchido)
 
-    print(f'faixa de s: {np.percentile(preenchido,2):+.3f} a {np.percentile(preenchido,98):+.3f}')
-    print(f'pixels confiáveis: {(conf > 0.05).mean()*100:.0f}%')
+    print(f'Focus range: {np.percentile(preenchido,2):+.3f} to {np.percentile(preenchido,98):+.3f}')
+    print(f'Reliable pixels: {(conf > 0.05).mean()*100:.0f}%')
     print(f'-> {pasta}/profundidade_cor.png')
     return 0
 

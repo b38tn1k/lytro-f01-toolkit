@@ -94,14 +94,14 @@ def main():
 
     raws = sorted(src.glob("*.RAW"))
     if not raws:
-        print(f"Nenhum .RAW encontrado em {src}")
+        print(f"No RAW files found in {src}")
         return 1
 
     feitas = 0
     for i, raw_path in enumerate(raws, 1):
         meta_path = raw_path.with_suffix(".TXT")
         if not meta_path.exists():
-            print(f"[{i}/{len(raws)}] {raw_path.name}: .TXT ausente, pulando")
+            print(f"[{i}/{len(raws)}] {raw_path.name}: Missing .TXT, skipping")
             continue
 
         # imagem completa (mostra a textura das microlentes do sensor)
@@ -120,7 +120,7 @@ def main():
         feitas += 1
         print(f"[{i}/{len(raws)}] {full.name}")
 
-    print(f"\nPronto: {feitas} nova(s) de {len(raws)} em {dst}")
+    print(f"\nDone. {feitas} new previews out of {len(raws)} in {dst}")
     return 0
 
 

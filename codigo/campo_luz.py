@@ -244,20 +244,20 @@ def main():
 
     raws = sorted((BASE / 'fotos').glob(f'foto_{args.foto:03d}_*.RAW'))
     if not raws:
-        print(f'foto {args.foto} não encontrada')
+        print(f'Photo {args.foto} not found')
         return 1
     raw_path = raws[0]
     txt = raw_path.with_suffix('.TXT')
 
     mod = escolher_calibracao(txt)
-    print(f'foto:       {raw_path.name}')
-    print(f'calibração: {mod.name}')
+    print(f'Photo:      {raw_path.name}')
+    print(f'Calibration: {mod.name}')
 
     centros = detectar_centros(mod)
     r, c, resid, manter = indexar(centros)
     centros = centros[manter]
     forma = (r.max() + 1, c.max() + 1)
-    print(f'microlentes: {len(centros)}  ->  grade {forma[0]}x{forma[1]}')
+    print(f'Microlenses: {len(centros)}  ->  grid {forma[0]}x{forma[1]}')
 
     wb, ccm, gama = revelacao(txt)
     planos = planos_bayer(normalizar(unpack12(raw_path.read_bytes())))
@@ -267,13 +267,13 @@ def main():
         branco = normalizar(unpack12(mod.read_bytes()))
         branco = branco / np.median(branco[branco > 0.05])   # correção fica ~1 na média
         planos_brancos = planos_bayer(branco)
-        print('campo plano: ativo')
+        print('Flat-field correction enabled')
 
     dst = BASE / args.saida / f'foto_{args.foto:03d}'
     (dst / 'vistas').mkdir(parents=True, exist_ok=True)
 
     offs = np.arange(-args.abertura, args.abertura + 1)
-    print(f'extraindo {len(offs)**2} vistas...')
+    print(f'Extracting {len(offs)**2} views...')
     vistas = {}
     for i, dv in enumerate(offs):
         for j, du in enumerate(offs):
@@ -281,7 +281,7 @@ def main():
                              gama, planos_brancos)
             vistas[(i, j)] = v
             Image.fromarray((v * 255).astype(np.uint8)).save(dst / 'vistas' / f'{i:02d}_{j:02d}.png')
-    print(f'vistas em {dst}/vistas')
+    print(f'Views in {dst}/vistas')
 
     N = len(offs)
     Cc = (N - 1) / 2
@@ -301,7 +301,7 @@ def main():
             im = Image.fromarray((np.clip(acc / len(vistas), 0, 1) * 255).astype(np.uint8))
             im.save(pasta / f'refoco_{s:+.1f}.png')
             quadros.append(im)
-            print(f'  refoco {s:+.1f}')
+            print(f'  Focus {s:+.1f}')
         ciclo = quadros + quadros[-2:0:-1]
         ciclo[0].save(dst / 'refoco.gif', save_all=True, append_images=ciclo[1:],
                       duration=130, loop=0)
@@ -334,7 +334,7 @@ def main():
         ciclo = quadros + quadros[-2:0:-1]
         ciclo[0].save(dst / 'paralaxe.gif', save_all=True, append_images=ciclo[1:],
                       duration=110, loop=0)
-        print(f'-> {dst}/paralaxe.gif  (varredura da âncora: {max(desl)-min(desl):.2f} px)')
+        print(f'-> {dst}/paralaxe.gif  (anchor displacement: {max(desl)-min(desl):.2f} px)')
 
     return 0
 

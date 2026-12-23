@@ -1,3 +1,13 @@
+# Lytro F01 Toolkit · English Linux fork
+
+Refocus first-generation Lytro photos, animate parallax and explore depth maps in a local browser. This fork adds a responsive English editor and an experimental 8 GB F01 USB importer for x86-64 Linux.
+
+**[Linux setup and first photo](linux/README.md)** · [Original project](https://github.com/grmisiti/lytro-f01-toolkit) · [License](LICENSE)
+
+The upstream notes below describe the original macOS camera workflow. This fork uses terminal commands for Linux imports.
+
+---
+
 # lytro-f01-toolkit
 
 Importa e processa fotos de uma **Lytro de 1ª geração (F01)** sem o software

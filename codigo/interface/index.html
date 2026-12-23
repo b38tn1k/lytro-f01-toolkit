@@ -1,43 +1,50 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lytro — campo de luz</title>
+<title>Lytro F01 Toolkit</title>
 <link rel="stylesheet" href="/interface/estilo.css">
 </head>
 <body>
 
 <header>
-  <h1>Lytro <span>F01</span></h1>
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="9" fill="#ff795f"/>
+    <circle cx="16" cy="16" r="10" fill="#14171c"/>
+    <circle cx="16" cy="16" r="6" fill="none" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="14" cy="14" r="2" fill="#fff"/>
+  </svg>
+  <h1>Lytro F01 <span>Toolkit</span></h1>
   <div id="resumo" class="resumo"></div>
 </header>
 
 <main>
   <aside id="galeria">
+    <h2 class="library-title">Library</h2>
     <div class="camera-barra" id="camera-barra">
-      <button id="abrir-camera" class="camera-botao">Importar da câmera</button>
-      <div class="camera-estado" id="camera-estado">verificando…</div>
+      <button id="abrir-camera" class="camera-botao">USB import guide</button>
+      <div class="camera-estado" id="camera-estado">Use Terminal to copy photos</div>
     </div>
     <div class="filtro">
-      <label><input type="checkbox" id="so-prontas"> só as que têm campo extraído</label>
+      <label><input type="checkbox" id="so-prontas"> Processed only</label>
     </div>
     <div id="grade" class="grade"></div>
   </aside>
 
   <section id="detalhe" class="detalhe">
-    <p class="vazio">Escolha uma foto à esquerda.</p>
+    <p class="vazio">Select a photo from the gallery.</p>
   </section>
 </main>
 
 <div id="console" class="console oculto">
   <div class="console-topo">
     <span id="console-titulo"></span>
-    <button id="console-fechar" title="esconder">▾</button>
+    <button id="console-fechar" title="Collapse or expand log">▾</button>
   </div>
   <pre id="console-log"></pre>
 </div>
 
-<script src="/interface/app.js"></script>
+<script src="/interface/app.js?v=en2"></script>
 </body>
 </html>

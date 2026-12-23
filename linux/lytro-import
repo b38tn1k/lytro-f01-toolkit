@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$(readlink -f "$0")")/.."
+.venv/bin/python read_f01.py "$@"
+.venv/bin/python codigo/converter.py
